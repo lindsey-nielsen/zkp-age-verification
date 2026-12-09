@@ -16,6 +16,20 @@ class GroupParameters:
     h: int
 
 
+def is_group_element(value: int, params: GroupParameters) -> bool:
+    """Check whether value belongs to the subgroup used for commitments."""
+    return (
+        type(value) is int
+        and 0 < value < params.p
+        and pow(value, params.q, params.p) == 1
+    )
+
+
+def is_scalar(value: int, params: GroupParameters) -> bool:
+    """Check whether value is an integer in the range 0 through q - 1."""
+    return type(value) is int and 0 <= value < params.q
+
+
 def is_probable_prime(n: int, rounds: int = 40) -> bool:
     """
     Test whether n is probably prime using the Miller-Rabin primality test.

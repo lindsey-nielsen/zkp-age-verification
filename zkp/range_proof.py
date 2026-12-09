@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 from datetime import date
 
-from issuer import Issuer, date_to_days
+from age_verification.issuer import Issuer, date_to_days
 from zkp.fiat_shamir import create_challenge
-from zkp.group import GroupParameters, generate_group_parameters, mod_inverse, random_scalar
+from zkp.group import GroupParameters, generate_group_parameters, mod_inverse, random_scalar, is_group_element, is_scalar
 from zkp.or_proof import BitProof, generate_bit_proof, verify_bit_proof
 from zkp.pedersen import create_commitment
 
@@ -105,6 +105,17 @@ def verify_range_proof(dob_commitment: int, cutoff_days: int, proof: RangeProof,
     """
     Verify that the hidden DOB satisfies DOB <= cutoff without revealing the DOB
     """
+
+    # Validate the DOB commitment before using it in a modular inverse.
+    if not is_group_element(dob_commitment, params):
+        return False
+
+    # Validate the link proof's temporary commitment and response.
+    if not is_group_element(proof.link_proof.t, params):
+        return False
+
+    if not is_scalar(proof.link_proof.z, params):
+        return False
 
     # Step 1: Check the expected range size
     if (1 << range_bits) >= params.q:

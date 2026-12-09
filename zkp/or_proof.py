@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from zkp.group import GroupParameters, generate_group_parameters, mod_inverse, random_scalar
+from zkp.group import GroupParameters, generate_group_parameters, mod_inverse, random_scalar, is_group_element, is_scalar
 from zkp.pedersen import commit, create_commitment
 from zkp.fiat_shamir import create_challenge
 
@@ -94,6 +94,16 @@ def verify_bit_proof(bit_commitment: int, proof: BitProof, n_V: int, sid: int,
     Verify that the hidden committed value is either 0 or 1 without
     learning which value it is.
     """
+
+    # Check the submitted bit commitment and both temporary commitments.
+    commitments = (bit_commitment, proof.t0, proof.t1)
+    if not all(is_group_element(value, params) for value in commitments):
+        return False
+
+    # Each branch has a challenge and a response in the range 0 through q - 1.
+    scalars = (proof.e0, proof.e1, proof.z0, proof.z1)
+    if not all(is_scalar(value, params) for value in scalars):
+        return False
 
     # Step 1: Recreate both possible statements
     y0 = bit_commitment

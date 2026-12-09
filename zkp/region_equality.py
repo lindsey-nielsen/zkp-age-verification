@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 
-from presence_attester import PresenceSecrets, PresenceAttester
+from age_verification.presence_attester import PresenceSecrets, PresenceAttester
 from zkp.fiat_shamir import create_challenge
-from zkp.group import GroupParameters, generate_group_parameters, mod_inverse, random_scalar
+from zkp.group import GroupParameters, generate_group_parameters, mod_inverse, random_scalar, is_group_element, is_scalar
 from zkp.pedersen import commit
 
 
@@ -64,6 +64,15 @@ def verify_region_equality_proof(browser_commitment: int, device_commitment: int
     """
     Verify that both commitments contain the same hidden region.
     """
+
+    # Validate both region commitments and the proof's temporary commitment.
+    commitments = (browser_commitment, device_commitment, proof.t)
+    if not all(is_group_element(value, params) for value in commitments):
+        return False
+
+    # The proof response must be an integer from 0 through q - 1.
+    if not is_scalar(proof.z, params):
+        return False
 
     # Step 1: Recreate the commitment ratio
     ratio = (browser_commitment * mod_inverse(device_commitment, params.p)) % params.p

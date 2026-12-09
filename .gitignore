@@ -1,0 +1,18 @@
+# Python caches and virtual environment
+__pycache__/
+*.py[cod]
+.venv/
+
+# IDE settings
+.idea/
+
+# Node dependencies
+node_modules/
+
+# Generated circuit files and local inputs
+/build/
+/input/
+
+# Local signing keys
+/keys/
+*.key

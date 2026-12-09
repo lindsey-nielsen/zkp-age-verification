@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from zkp.group import (GroupParameters, generate_group_parameters, random_scalar)
+from zkp.group import (GroupParameters, generate_group_parameters, random_scalar, is_group_element, is_scalar)
 from zkp.pedersen import create_commitment
 from zkp.fiat_shamir import create_challenge
 
@@ -54,6 +54,17 @@ def verify_commitment_proof(commitment: int, proof: SchnorrProof, n_V: int, sid:
     """
     Verify the Schnorr-style proof without learning the hidden message or commitment randomness.
     """
+
+    # Validate the submitted commitment and the prover's temporary commitment.
+    if not is_group_element(commitment, params):
+        return False
+    if not is_group_element(proof.T, params):
+        return False
+
+    # Validate both responses before using them as exponents.
+    if not is_scalar(proof.z_m, params) or not is_scalar(proof.z_r, params):
+        return False
+
     # STEP 1: Recreate the challenge
     challenge = create_challenge(
         [params.p, params.q, params.g, params.h, commitment, proof.T, n_V, sid],
