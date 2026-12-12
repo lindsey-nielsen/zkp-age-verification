@@ -8,6 +8,17 @@ The user proves that an issuer-signed birth date satisfies the website’s age c
 
 [Run the demo](#run-the-demo) · [Protocol overview](#protocol-overview) · [Project layout](#project-layout) · [Tests](#tests) · [Security scope](#security-scope)
 
+## Research paper
+
+**Design and Implementation of a Custom Zero-Knowledge Proof Protocol for Privacy-Preserving Age Verification**
+
+Lindsey Nielsen and Jyh-haw Yeh  
+Boise State University · Fall 2026
+
+The accompanying research paper describes the proposed system architecture, mathematical foundations, implementation, and evaluation of the protocol. It also examines the tradeoffs between privacy, usability, and security, including the challenges of credential lending, relay resistance, and cross-site unlinkability.
+
+[Read the full research paper (PDF)](docs/.Design_and_Implementation_of_a_Custom_Zero_Knowledge_Proof_Protocol_for_Privacy_Preserving_Age_Verification.pdf)
+
 ## Run the demo
 
 From the repository root, run these commands in Windows PowerShell:
